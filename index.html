@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIBS - Real Business Income Tokenization</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        space: ['Space Grotesk', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'dibs-gold': '#D4AF37',
+                        'dibs-dark': '#0B0F19',
+                        'dibs-navy': '#1A1F2E',
+                        'dibs-emerald': '#10B981',
+                        'dibs-blue': '#3B82F6',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 2s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: #0B0F19;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(26, 31, 46, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #D4AF37 0%, #10B981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .gold-border {
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .income-flow {
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.2), transparent);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+        .business-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .business-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -15px rgba(212, 175, 55, 0.2);
+        }
+        .progress-bar {
+            background: linear-gradient(90deg, #D4AF37, #10B981);
+        }
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+        }
+        .metric-card {
+            background: linear-gradient(135deg, rgba(26, 31, 46, 0.8), rgba(11, 15, 25, 0.9));
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Three.js Network Background -->
+    <div id="canvas-container"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-panel border-b border-white/5 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-dibs-gold to-dibs-emerald rounded-lg flex items-center justify-center font-space font-bold text-dibs-dark text-xl">D</div>
+                    <div>
+                        <span class="font-space font-bold text-2xl tracking-tight">DIBS</span>
+                        <span class="block text-xs text-gray-400 tracking-widest uppercase">Real Asset Tokenization</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#how-it-works" class="text-sm text-gray-300 hover:text-dibs-gold transition-colors">How It Works</a>
+                    <a href="#portfolio" class="text-sm text-gray-300 hover:text-dibs-gold transition-colors">Asset Portfolio</a>
+                    <a href="#income" class="text-sm text-gray-300 hover:text-dibs-gold transition-colors">Income Pool</a>
+                    <a href="#tokenization" class="text-sm text-gray-300 hover:text-dibs-gold transition-colors">Tokenization</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="openModal('calculator')" class="hidden md:block text-sm text-dibs-gold hover:text-white transition-colors">Income Calculator</button>
+                    <button onclick="openModal('connect')" class="bg-gradient-to-r from-dibs-gold to-yellow-600 text-dibs-dark px-6 py-2.5 rounded-lg font-semibold text-sm hover:shadow-lg hover:shadow-dibs-gold/20 transition-all">
+                        Access Platform
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-20 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-dibs-dark/50 to-dibs-dark pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-2 gap-16 items-center">
+            <div class="space-y-8">
+                <div class="inline-flex items-center px-4 py-2 rounded-full glass-panel border border-dibs-gold/30 space-x-2">
+                    <span class="w-2 h-2 bg-dibs-emerald rounded-full animate-pulse"></span>
+                    <span class="text-dibs-gold text-sm font-medium">RWA Tokenization Platform</span>
+                </div>
+                
+                <h1 class="font-space text-5xl lg:text-7xl font-bold leading-[1.1]">
+                    Own a Share of <br>
+                    <span class="gradient-text">Real Business Income</span>
+                </h1>
+                
+                <p class="text-xl text-gray-400 leading-relaxed max-w-xl">
+                    DIBS tokenizes income-generating businesses. When businesses sell assets or borrow against income, they join our portfolio. You purchase DIBS tokens to earn a percentage of real business income—paid annually as Drop Cash on your Visa card.
+                </p>
+
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="scrollToSection('portfolio')" class="bg-gradient-to-r from-dibs-gold to-yellow-600 text-dibs-dark px-8 py-4 rounded-lg font-bold text-lg hover:shadow-xl hover:shadow-dibs-gold/20 transition-all transform hover:scale-105">
+                        View Asset Portfolio
+                    </button>
+                    <button onclick="openModal('learn')" class="glass-panel px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white/5 transition-all border border-white/10 flex items-center space-x-2">
+                        <span>See The Model</span>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-6 pt-8 border-t border-white/10">
+                    <div>
+                        <div class="text-3xl font-space font-bold text-dibs-gold">$12.4M</div>
+                        <div class="text-sm text-gray-500 mt-1">Assets Tokenized</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-space font-bold text-dibs-emerald">847</div>
+                        <div class="text-sm text-gray-500 mt-1">Business Partners</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-space font-bold text-white">12-35%</div>
+                        <div class="text-sm text-gray-500 mt-1">Annual Yield</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Portfolio Preview -->
+            <div class="relative lg:h-[600px] flex items-center justify-center">
+                <div class="absolute inset-0 bg-gradient-to-r from-dibs-gold/10 to-dibs-emerald/10 rounded-3xl blur-3xl"></div>
+                
+                <div class="relative w-full max-w-md space-y-4">
+                    <!-- Floating Business Cards -->
+                    <div class="glass-panel rounded-2xl p-6 border border-white/10 transform hover:scale-105 transition-all cursor-pointer animate-float" style="animation-delay: 0s;">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center text-2xl">🏭</div>
+                                <div>
+                                    <div class="font-bold">Manufacturing Co.</div>
+                                    <div class="text-xs text-gray-400">Asset-backed Loan</div>
+                                </div>
+                            </div>
+                            <div class="text-dibs-emerald font-semibold">+$45K/mo</div>
+                        </div>
+                        <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-500 w-[75%] rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between mt-2 text-xs text-gray-500">
+                            <span>Portfolio Share: 12%</span>
+                            <span>Yield: 18% APY</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-6 border border-white/10 transform hover:scale-105 transition-all cursor-pointer animate-float" style="animation-delay: 1s;">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center text-2xl">🏪</div>
+                                <div>
+                                    <div class="font-bold">Retail Chain Group</div>
+                                    <div class="text-xs text-gray-400">Property Sale & Leaseback</div>
+                                </div>
+                            </div>
+                            <div class="text-dibs-emerald font-semibold">+$82K/mo</div>
+                        </div>
+                        <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-purple-500 w-[60%] rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between mt-2 text-xs text-gray-500">
+                            <span>Portfolio Share: 24%</span>
+                            <span>Yield: 22% APY</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-2xl p-6 border border-white/10 transform hover:scale-105 transition-all cursor-pointer animate-float" style="animation-delay: 2s;">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center text-2xl">🚛</div>
+                                <div>
+                                    <div class="font-bold">Logistics Partners</div>
+                                    <div class="text-xs text-gray-400">Revenue Share Agreement</div>
+                                </div>
+                            </div>
+                            <div class="text-dibs-emerald font-semibold">+$38K/mo</div>
+                        </div>
+                        <div class="h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-orange-500 w-[45%] rounded-full"></div>
+                        </div>
+                        <div class="flex justify-between mt-2 text-xs text-gray-500">
+                            <span>Portfolio Share: 8%</span>
+                            <span>Yield: 15% APY</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works: The Real Model -->
+    <section id="how-it-works" class="py-24 relative bg-dibs-navy/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-space text-4xl lg:text-5xl font-bold mb-4">Real Income, Real Assets</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Unlike speculative crypto projects, DIBS is backed by real businesses generating actual income. Here's how the ecosystem works.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-8">
+                    <div class="flex space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-full bg-dibs-gold/20 flex items-center justify-center text-dibs-gold font-bold text-xl">1</div>
+                        <div>
+                            <h3 class="font-space font-bold text-xl mb-2">Businesses Need Capital</h3>
+                            <p class="text-gray-400 leading-relaxed">
+                                Real businesses—manufacturing, retail, logistics—need liquidity. Instead of traditional bank loans, they sell income-generating assets or borrow against their revenue streams through the DIBS platform.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-full bg-dibs-gold/20 flex items-center justify-center text-dibs-gold font-bold text-xl">2</div>
+                        <div>
+                            <h3 class="font-space font-bold text-xl mb-2">Assets Join the DIBS Portfolio</h3>
+                            <p class="text-gray-400 leading-relaxed">
+                                When a business sells property or pledges income, that asset enters the DIBS pool. We perform due diligence, valuation, and legal structuring to tokenize these real-world assets (RWA).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-full bg-dibs-gold/20 flex items-center justify-center text-dibs-gold font-bold text-xl">3</div>
+                        <div>
+                            <h3 class="font-space font-bold text-xl mb-2">Income Flows to the Pool</h3>
+                            <p class="text-gray-400 leading-relaxed">
+                                A percentage of the business's monthly income is automatically directed to the DIBS income pool. This creates a sustainable, real-yield foundation for all token holders.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <div class="flex-shrink-0 w-12 h-12 rounded-full bg-dibs-gold/20 flex items-center justify-center text-dibs-gold font-bold text-xl">4</div>
+                        <div>
+                            <h3 class="font-space font-bold text-xl mb-2">You Purchase DIBS Tokens</h3>
+                            <p class="text-gray-400 leading-relaxed">
+                                Buy DIBS tokens ($50-$5,000) representing your share of the income pool. Your Drop Character NFT represents your tier and mining power within the real-income ecosystem.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Flow Diagram -->
+                <div class="relative">
+                    <div class="glass-panel rounded-3xl p-8 border border-dibs-gold/20">
+                        <div class="space-y-6">
+                            <!-- Business Side -->
+                            <div class="bg-blue-900/30 rounded-xl p-4 border border-blue-500/30">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="font-semibold text-blue-400">Businesses</span>
+                                    <span class="text-xs bg-blue-500/20 px-2 py-1 rounded text-blue-300">Income Generating</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 text-center text-2xl">
+                                    <div class="bg-black/20 rounded-lg p-2">🏭</div>
+                                    <div class="bg-black/20 rounded-lg p-2">🏪</div>
+                                    <div class="bg-black/20 rounded-lg p-2">🚛</div>
+                                </div>
+                            </div>
+
+                            <!-- Flow Arrows -->
+                            <div class="flex justify-center space-x-2">
+                                <div class="text-dibs-gold text-2xl animate-bounce">↓</div>
+                                <div class="text-dibs-gold text-2xl animate-bounce" style="animation-delay: 0.2s">↓</div>
+                                <div class="text-dibs-gold text-2xl animate-bounce" style="animation-delay: 0.4s">↓</div>
+                            </div>
+
+                            <!-- DIBS Pool -->
+                            <div class="bg-gradient-to-r from-dibs-gold/20 to-dibs-emerald/20 rounded-xl p-6 border border-dibs-gold/40 relative overflow-hidden">
+                                <div class="absolute inset-0 income-flow opacity-30"></div>
+                                <div class="relative z-10 text-center">
+                                    <div class="font-space font-bold text-2xl mb-2">DIBS Income Pool</div>
+                                    <div class="text-sm text-gray-300 mb-4">Aggregated Business Revenue</div>
+                                    <div class="text-3xl font-bold text-dibs-gold">$165,000 <span class="text-sm text-gray-400">/month</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Flow Arrows -->
+                            <div class="flex justify-center">
+                                <div class="text-dibs-emerald text-2xl animate-pulse">↓</div>
+                            </div>
+
+                            <!-- Token Holders -->
+                            <div class="bg-purple-900/30 rounded-xl p-4 border border-purple-500/30">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="font-semibold text-purple-400">DIBS Token Holders</span>
+                                    <span class="text-xs bg-purple-500/20 px-2 py-1 rounded text-purple-300">You</span>
+                                </div>
+                                <div class="flex justify-around text-2xl">
+                                    <div class="text-center">
+                                        <div class="bg-black/20 rounded-lg p-2 mb-1">🎭</div>
+                                        <div class="text-xs text-gray-400">Drop Scout</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="bg-black/20 rounded-lg p-2 mb-1">🎪</div>
+                                        <div class="text-xs text-gray-400">Drop Guardian</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="bg-black/20 rounded-lg p-2 mb-1">👑</div>
+                                        <div class="text-xs text-gray-400">Drop Titan</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Asset Portfolio -->
+    <section id="portfolio" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-end mb-12">
+                <div>
+                    <h2 class="font-space text-4xl font-bold mb-2">Current Asset Portfolio</h2>
+                    <p class="text-gray-400">Real businesses generating income for the DIBS pool</p>
+                </div>
+                <button class="text-dibs-gold hover:text-white transition-colors text-sm font-semibold flex items-center space-x-1">
+                    <span>View All Assets</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Asset Card 1 -->
+                <div class="business-card glass-panel rounded-2xl overflow-hidden border border-white/5">
+                    <div class="h-48 bg-gradient-to-br from-blue-900 to-blue-800 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1565043589221-1a6fd9ae45c7?w=600&q=80')] bg-cover bg-center opacity-40"></div>
+                        <div class="absolute top-4 right-4 px-3 py-1 bg-dibs-emerald/90 rounded-full text-xs font-bold text-black">ACTIVE</div>
+                        <div class="absolute bottom-4 left-4">
+                            <div class="text-3xl mb-1">🏭</div>
+                            <div class="font-space font-bold text-xl">Metro Manufacturing</div>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Asset Type</span>
+                            <span class="text-white">Equipment Sale-Leaseback</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Monthly Income</span>
+                            <span class="text-dibs-emerald font-semibold">$45,000</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Pool Contribution</span>
+                            <span class="text-white">12%</span>
+                        </div>
+                        <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-blue-500 w-[75%]"></div>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex justify-between items-center">
+                            <span class="text-xs text-gray-500">Tokenized Value: $2.4M</span>
+                            <span class="text-xs text-dibs-gold">View Details →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Asset Card 2 -->
+                <div class="business-card glass-panel rounded-2xl overflow-hidden border border-white/5">
+                    <div class="h-48 bg-gradient-to-br from-purple-900 to-purple-800 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=600&q=80')] bg-cover bg-center opacity-40"></div>
+                        <div class="absolute top-4 right-4 px-3 py-1 bg-dibs-emerald/90 rounded-full text-xs font-bold text-black">ACTIVE</div>
+                        <div class="absolute bottom-4 left-4">
+                            <div class="text-3xl mb-1">🏪</div>
+                            <div class="font-space font-bold text-xl">Urban Retail Group</div>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Asset Type</span>
+                            <span class="text-white">Property Sale & Leaseback</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Monthly Income</span>
+                            <span class="text-dibs-emerald font-semibold">$82,000</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Pool Contribution</span>
+                            <span class="text-white">24%</span>
+                        </div>
+                        <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-purple-500 w-[85%]"></div>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex justify-between items-center">
+                            <span class="text-xs text-gray-500">Tokenized Value: $4.1M</span>
+                            <span class="text-xs text-dibs-gold">View Details →</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Asset Card 3 -->
+                <div class="business-card glass-panel rounded-2xl overflow-hidden border border-white/5">
+                    <div class="h-48 bg-gradient-to-br from-orange-900 to-orange-800 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=600&q=80')] bg-cover bg-center opacity-40"></div>
+                        <div class="absolute top-4 right-4 px-3 py-1 bg-dibs-emerald/90 rounded-full text-xs font-bold text-black">ACTIVE</div>
+                        <div class="absolute bottom-4 left-4">
+                            <div class="text-3xl mb-1">🚛</div>
+                            <div class="font-space font-bold text-xl">FastTrack Logistics</div>
+                        </div>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Asset Type</span>
+                            <span class="text-white">Revenue Share Agreement</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Monthly Income</span>
+                            <span class="text-dibs-emerald font-semibold">$38,000</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400">Pool Contribution</span>
+                            <span class="text-white">8%</span>
+                        </div>
+                        <div class="h-2 bg-gray-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-orange-500 w-[60%]"></div>
+                        </div>
+                        <div class="pt-4 border-t border-white/10 flex justify-between items-center">
+                            <span class="text-xs text-gray-500">Tokenized Value: $1.8M</span>
+                            <span class="text-xs text-dibs-gold">View Details →</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Income Mining Section -->
+    <section id="income" class="py-24 relative bg-dibs-navy/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div>
+                    <h2 class="font-space text-4xl font-bold mb-6">365-Day Income Mining Cycle</h2>
+                    <p class="text-gray-400 text-lg mb-8 leading-relaxed">
+                        When you purchase DIBS, you're buying a share of the income pool. Your Drop Character NFT represents your mining tier and determines your share of the annual distribution. Real business income takes time to generate—that's why we use a 365-day cycle to ensure sustainable, real yields.
+                    </p>
+
+                    <div class="space-y-6">
+                        <div class="glass-panel p-6 rounded-xl border border-white/5">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="text-gray-400">Pool Annual Income (Projected)</span>
+                                <span class="text-2xl font-bold text-dibs-emerald">$1.98M</span>
+                            </div>
+                            <div class="h-3 bg-gray-800 rounded-full overflow-hidden">
+                                <div class="progress-bar h-full w-[65%] rounded-full"></div>
+                            </div>
+                            <div class="flex justify-between mt-2 text-sm text-gray-500">
+                                <span>Current: $1.29M</span>
+                                <span>Target: $2.0M</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="metric-card p-4 rounded-xl border border-white/5">
+                                <div class="text-gray-400 text-sm mb-1">Your Share (Example)</div>
+                                <div class="text-2xl font-bold text-dibs-gold">0.5%</div>
+                                <div class="text-xs text-gray-500 mt-1">Based on $2,500 DIB</div>
+                            </div>
+                            <div class="metric-card p-4 rounded-xl border border-white/5">
+                                <div class="text-gray-400 text-sm mb-1">Annual Payout</div>
+                                <div class="text-2xl font-bold text-white">$6,450</div>
+                                <div class="text-xs text-gray-500 mt-1">Paid as Drop Cash</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="glass-panel rounded-3xl p-8 border border-dibs-gold/20">
+                        <h3 class="font-space font-bold text-2xl mb-6 text-center">Mining Dashboard</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="flex items-center justify-between p-4 bg-black/20 rounded-xl">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-dibs-gold to-yellow-600 flex items-center justify-center text-2xl">⛏️</div>
+                                    <div>
+                                        <div class="font-bold">Mining Status</div>
+                                        <div class="text-sm text-dibs-emerald">Active • Day 142 of 365</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-bold text-white">38.9%</div>
+                                    <div class="text-xs text-gray-400">Complete</div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-gray-400">Cycle Progress</span>
+                                    <span class="text-dibs-gold">142 days remaining</span>
+                                </div>
+                                <div class="h-4 bg-gray-800 rounded-full overflow-hidden relative">
+                                    <div class="progress-bar h-full rounded-full relative" style="width: 38.9%">
+                                        <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="text-center p-4 bg-black/20 rounded-lg">
+                                    <div class="text-sm text-gray-400 mb-1">Accumulated</div>
+                                    <div class="text-xl font-bold text-dibs-emerald">$2,508</div>
+                                </div>
+                                <div class="text-center p-4 bg-black/20 rounded-lg">
+                                    <div class="text-sm text-gray-400 mb-1">Projected Total</div>
+                                    <div class="text-xl font-bold text-white">$6,450</div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 bg-dibs-gold/10 rounded-lg border border-dibs-gold/30">
+                                <div class="flex items-start space-x-3">
+                                    <div class="text-dibs-gold text-xl">💳</div>
+                                    <div>
+                                        <div class="font-semibold text-sm mb-1">Drop Rewards Card</div>
+                                        <div class="text-xs text-gray-400">Your annual payout will be loaded to your Visa card on day 365</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="w-full py-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/20 transition-all text-sm font-semibold text-gray-400 cursor-not-allowed">
+                                Withdrawal Available in 223 Days
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Drop Characters & Tiers -->
+    <section id="tokenization" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-space text-4xl font-bold mb-4">Drop Character Tiers</h2>
+                <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                    Your NFT represents your share of the real-income pool. Higher tiers mean larger shares of business income distributions.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+                <!-- Scout Tier -->
+                <div class="glass-panel rounded-2xl p-8 border border-white/10 relative overflow-hidden group hover:border-dibs-gold/50 transition-all">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+                    <div class="relative z-10">
+                        <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-gray-600 to-gray-800 rounded-2xl flex items-center justify-center text-4xl shadow-2xl">🎭</div>
+                        <h3 class="font-space font-bold text-2xl text-center mb-2">Drop Scout</h3>
+                        <div class="text-center text-gray-400 text-sm mb-6">Entry Level</div>
+                        
+                        <div class="space-y-4 mb-8">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Investment</span>
+                                <span class="font-bold">$50 - $500</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Pool Share</span>
+                                <span class="font-bold text-blue-400">0.01% - 0.1%</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Est. Annual</span>
+                                <span class="font-bold text-dibs-emerald">$198 - $1,980</span>
+                            </div>
+                        </div>
+
+                        <button onclick="selectTier('scout')" class="w-full py-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/20 transition-all font-semibold">
+                            Select Scout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Guardian Tier (Featured) -->
+                <div class="glass-panel rounded-2xl p-8 border border-dibs-gold/50 relative overflow-hidden group transform scale-105 shadow-2xl shadow-dibs-gold/10">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-dibs-gold to-dibs-emerald"></div>
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-dibs-gold/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                        <span class="bg-gradient-to-r from-dibs-gold to-yellow-600 text-black text-xs font-bold px-4 py-1 rounded-full">MOST POPULAR</span>
+                    </div>
+                    
+                    <div class="relative z-10 pt-4">
+                        <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-dibs-gold to-yellow-600 rounded-2xl flex items-center justify-center text-4xl shadow-2xl">🎪</div>
+                        <h3 class="font-space font-bold text-2xl text-center mb-2 text-dibs-gold">Drop Guardian</h3>
+                        <div class="text-center text-gray-400 text-sm mb-6">Professional Tier</div>
+                        
+                        <div class="space-y-4 mb-8">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Investment</span>
+                                <span class="font-bold">$500 - $2,000</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Pool Share</span>
+                                <span class="font-bold text-dibs-gold">0.1% - 0.4%</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Est. Annual</span>
+                                <span class="font-bold text-dibs-emerald">$1,980 - $7,920</span>
+                            </div>
+                        </div>
+
+                        <button onclick="selectTier('guardian')" class="w-full py-3 rounded-lg bg-gradient-to-r from-dibs-gold to-yellow-600 text-black font-bold hover:shadow-lg hover:shadow-dibs-gold/50 transition-all">
+                            Select Guardian
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Titan Tier -->
+                <div class="glass-panel rounded-2xl p-8 border border-white/10 relative overflow-hidden group hover:border-purple-500/50 transition-all">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+                    <div class="relative z-10">
+                        <div class="w-20 h-20 mx-auto mb-6 bg-gradient-to-br from-purple-600 to-purple-900 rounded-2xl flex items-center justify-center text-4xl shadow-2xl">👑</div>
+                        <h3 class="font-space font-bold text-2xl text-center mb-2 text-purple-400">Drop Titan</h3>
+                        <div class="text-center text-gray-400 text-sm mb-6">Institutional Tier</div>
+                        
+                        <div class="space-y-4 mb-8">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Investment</span>
+                                <span class="font-bold">$2,000 - $5,000</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Pool Share</span>
+                                <span class="font-bold text-purple-400">0.4% - 1.0%</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Est. Annual</span>
+                                <span class="font-bold text-dibs-emerald">$7,920 - $19,800</span>
+                            </div>
+                        </div>
+
+                        <button onclick="selectTier('titan')" class="w-full py-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/20 transition-all font-semibold">
+                            Select Titan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cost Breakdown -->
+            <div class="mt-16 glass-panel rounded-2xl p-8 max-w-4xl mx-auto border border-white/10">
+                <h3 class="font-space font-bold text-xl mb-6 text-center">Investment Structure</h3>
+                <div class="grid md:grid-cols-4 gap-6 text-center">
+                    <div>
+                        <div class="text-3xl mb-2">💰</div>
+                        <div class="font-bold mb-1">DIB Purchase</div>
+                        <div class="text-sm text-gray-400">$50 - $5,000</div>
+                        <div class="text-xs text-dibs-gold mt-1">Principal</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl mb-2">🔧</div>
+                        <div class="font-bold mb-1">Setup Fee</div>
+                        <div class="text-sm text-gray-400">$49 One-time</div>
+                        <div class="text-xs text-gray-500 mt-1">Account activation</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl mb-2">📊</div>
+                        <div class="font-bold mb-1">Maintenance</div>
+                        <div class="text-sm text-gray-400">2% Annually</div>
+                        <div class="text-xs text-gray-500 mt-1">Platform operations</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl mb-2">👥</div>
+                        <div class="font-bold mb-1">Member Plan</div>
+                        <div class="text-sm text-gray-400">Required</div>
+                        <div class="text-xs text-gray-500 mt-1">Access tier</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Drop Rewards Card -->
+    <section class="py-24 relative bg-dibs-navy/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="order-2 lg:order-1 relative flex justify-center">
+                    <div class="relative w-96 h-60 bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-6 shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500 border border-white/20 overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-dibs-gold/10 to-transparent"></div>
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-dibs-gold/20 rounded-full blur-2xl"></div>
+                        
+                        <div class="relative z-10 h-full flex flex-col justify-between">
+                            <div class="flex justify-between items-start">
+                                <div class="font-space font-bold text-2xl tracking-widest text-dibs-gold">DROP</div>
+                                <div class="text-3xl">💧</div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="font-mono text-xl tracking-widest text-gray-300">**** **** **** 4242</div>
+                                <div class="flex justify-between items-end">
+                                    <div>
+                                        <div class="text-xs text-gray-500 mb-1">CARDHOLDER</div>
+                                        <div class="font-semibold tracking-wider">DIBS MINER</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-xs text-gray-500 mb-1">VALID THRU</div>
+                                        <div class="font-semibold">12/28</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute bottom-6 right-6">
+                                <div class="text-3xl font-bold italic text-white/30">VISA</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="order-1 lg:order-2 space-y-6">
+                    <h2 class="font-space text-4xl font-bold">Spend Your Drop Cash Anywhere</h2>
+                    <p class="text-gray-400 text-lg leading-relaxed">
+                        After 365 days of mining, your share of the business income pool is converted to Drop Cash and loaded onto your Visa Rewards Card. Use it like regular cash—online, in-store, or ATM withdrawals worldwide.
+                    </p>
+                    
+                    <ul class="space-y-4">
+                        <li class="flex items-start space-x-3">
+                            <div class="w-6 h-6 rounded-full bg-dibs-emerald/20 flex items-center justify-center text-dibs-emerald flex-shrink-0 mt-1">✓</div>
+                            <div>
+                                <div class="font-semibold">Real Business Income</div>
+                                <div class="text-sm text-gray-400">Not speculative tokens—actual revenue from real companies</div>
+                            </div>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <div class="w-6 h-6 rounded-full bg-dibs-emerald/20 flex items-center justify-center text-dibs-emerald flex-shrink-0 mt-1">✓</div>
+                            <div>
+                                <div class="font-semibold">Annual Payout Cycle</div>
+                                <div class="text-sm text-gray-400">365-day mining period ensures sustainable income distribution</div>
+                            </div>
+                        </li>
+                        <li class="flex items-start space-x-3">
+                            <div class="w-6 h-6 rounded-full bg-dibs-emerald/20 flex items-center justify-center text-dibs-emerald flex-shrink-0 mt-1">✓</div>
+                            <div>
+                                <div class="font-semibold">Global Visa Network</div>
+                                <div class="text-sm text-gray-400">Spend at millions of merchants worldwide</div>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 relative">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="font-space text-4xl md:text-5xl font-bold mb-6">Ready to Earn Real Business Income?</h2>
+            <p class="text-gray-400 text-lg mb-8 max-w-2xl mx-auto">
+                Join the DIBS platform and start mining your share of income from real businesses. Transparent, sustainable, and backed by actual assets.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="openModal('onboarding')" class="bg-gradient-to-r from-dibs-gold to-yellow-600 text-dibs-dark px-8 py-4 rounded-lg font-bold text-lg hover:shadow-xl hover:shadow-dibs-gold/20 transition-all">
+                    Start Onboarding
+                </button>
+                <button onclick="openModal('contact')" class="glass-panel px-8 py-4 rounded-lg font-semibold text-lg hover:bg-white/5 transition-all border border-white/20">
+                    Talk to an Advisor
+                </button>
+            </div>
+            <p class="mt-6 text-sm text-gray-500">
+                *Returns based on current portfolio performance. Past performance does not guarantee future results.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-12 bg-dibs-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-dibs-gold to-dibs-emerald rounded-lg flex items-center justify-center font-space font-bold text-dibs-dark">D</div>
+                        <span class="font-space font-bold text-xl">DIBS</span>
+                    </div>
+                    <p class="text-gray-400 text-sm">
+                        Real World Asset tokenization platform connecting investors with business income streams.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-sm uppercase tracking-wider text-gray-300">Platform</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-dibs-gold transition-colors">Asset Portfolio</a></li>
+                        <li><a href="#" class="hover:text-dibs-gold transition-colors">Tokenization</a></li>
+                        <li><a href="#" class="hover:text-dibs-gold transition-colors">Income Pool</a></li>
+                        <li><a href="#" class="hover:text-dibs-gold transition-colors">Drop Card</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-sm uppercase tracking-wider text-gray-300">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-400">
+                        <li><a href="#" class="hover:text-dibs-gold transition-colors">RWA Disclosure</a></li>
+                        <li><a href="#" class="hover:text-dibs-gold transition-colors">Risk Factors</a></li>
+                        <li><a href="#" class="hover:text-dibs-gold transition-colors">Compliance</a></li>
+                        <li><a href="#" class="hover:text-dibs-gold transition-colors">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4 text-sm uppercase tracking-wider text-gray-300">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white/10 transition-colors text-gray-400 hover:text-white">𝕏</a>
+                        <a href="#" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white/10 transition-colors text-gray-400 hover:text-white">in</a>
+                        <a href="#" class="w-10 h-10 rounded-full glass-panel flex items-center justify-center hover:bg-white/10 transition-colors text-gray-400 hover:text-white">📧</a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center text-sm text-gray-500">
+                <p>&copy; 2026 DIBS Platform. All rights reserved. Real World Asset tokenization involves risk.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4">
+            <div class="glass-panel rounded-2xl p-8 max-w-lg w-full border border-white/20 relative transform scale-95 opacity-0 transition-all duration-300" id="modalContent">
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/10 transition-all">✕</button>
+                <div id="modalBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Three.js Network Background
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Create network nodes (representing businesses and connections)
+        const nodesGeometry = new THREE.BufferGeometry();
+        const nodesCount = 100;
+        const posArray = new Float32Array(nodesCount * 3);
+        const colors = new Float32Array(nodesCount * 3);
+
+        for(let i = 0; i < nodesCount * 3; i += 3) {
+            posArray[i] = (Math.random() - 0.5) * 50;
+            posArray[i+1] = (Math.random() - 0.5) * 50;
+            posArray[i+2] = (Math.random() - 0.5) * 50;
+            
+            // Gold and emerald colors
+            colors[i] = 0.8 + Math.random() * 0.2;     // R
+            colors[i+1] = 0.6 + Math.random() * 0.4;   // G
+            colors[i+2] = 0.2;                          // B
+        }
+
+        nodesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        nodesGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const nodesMaterial = new THREE.PointsMaterial({
+            size: 0.15,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.8,
+        });
+
+        const nodesMesh = new THREE.Points(nodesGeometry, nodesMaterial);
+        scene.add(nodesMesh);
+
+        // Create connections
+        const lineMaterial = new THREE.LineBasicMaterial({ 
+            color: 0xD4AF37, 
+            transparent: true, 
+            opacity: 0.1 
+        });
+
+        camera.position.z = 30;
+
+        // Mouse interaction
+        let mouseX = 0;
+        let mouseY = 0;
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX / window.innerWidth - 0.5;
+            mouseY = event.clientY / window.innerHeight - 0.5;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            nodesMesh.rotation.y += 0.001;
+            nodesMesh.rotation.x += mouseY * 0.05;
+            nodesMesh.rotation.y += mouseX * 0.05;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Modal Functions
+        function openModal(type) {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            const body = document.getElementById('modalBody');
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+
+            const contents = {
+                connect: `
+                    <h3 class="font-space text-2xl font-bold mb-4">Access DIBS Platform</h3>
+                    <p class="text-gray-400 mb-6">Connect your wallet to view your Drop Characters and mining progress.</p>
+                    <div class="space-y-3">
+                        <button class="w-full p-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/20 flex items-center space-x-3 transition-all">
+                            <span class="text-2xl">🦊</span>
+                            <span class="font-semibold">MetaMask</span>
+                        </button>
+                        <button class="w-full p-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/20 flex items-center space-x-3 transition-all">
+                            <span class="text-2xl">💼</span>
+                            <span class="font-semibold">WalletConnect</span>
+                        </button>
+                        <button class="w-full p-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/20 flex items-center space-x-3 transition-all">
+                            <span class="text-2xl">🏦</span>
+                            <span class="font-semibold">Coinbase Wallet</span>
+                        </button>
+                    </div>
+                `,
+                calculator: `
+                    <h3 class="font-space text-2xl font-bold mb-4">Income Calculator</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-gray-400 mb-2">Investment Amount</label>
+                            <input type="range" min="50" max="5000" value="1000" class="w-full accent-dibs-gold" oninput="updateCalc(this.value)">
+                            <div class="flex justify-between text-sm mt-1">
+                                <span class="text-gray-500">$50</span>
+                                <span class="text-dibs-gold font-bold" id="calcAmount">$1,000</span>
+                                <span class="text-gray-500">$5,000</span>
+                            </div>
+                        </div>
+                        <div class="bg-black/30 rounded-lg p-4 space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Pool Share</span>
+                                <span id="calcShare">0.2%</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">Est. Annual Income</span>
+                                <span class="text-dibs-emerald font-bold" id="calcReturn">$3,960</span>
+                            </div>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400">After 365 Days</span>
+                                <span class="text-white font-bold" id="calcTotal">$3,960</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-500">*Based on current pool performance of $1.98M annual income. Actual returns may vary.</p>
+                    </div>
+                `,
+                learn: `
+                    <h3 class="font-space text-2xl font-bold mb-4">The DIBS Model</h3>
+                    <div class="space-y-4 text-gray-300 text-sm">
+                        <p><strong class="text-white">Real World Assets (RWA):</strong> DIBS tokenizes real business income, not speculative crypto. When businesses sell assets or borrow against income, they join our portfolio.</p>
+                        <p><strong class="text-white">Income Sharing:</strong> Businesses contribute a percentage of their revenue to the DIBS pool. This creates a sustainable yield backed by actual commerce.</p>
+                        <p><strong class="text-white">Tokenization:</strong> Your DIBS token represents a legal share of this income pool. The blockchain provides transparency and automated distributions.</p>
+                        <p><strong class="text-white">Annual Cycle:</strong> Business income fluctuates monthly. The 365-day cycle ensures you receive a stable share of annual profits, not volatile daily swings.</p>
+                    </div>
+                `,
+                onboarding: `
+                    <h3 class="font-space text-2xl font-bold mb-4">Begin Onboarding</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3 p-3 bg-white/5 rounded-lg">
+                            <div class="w-8 h-8 rounded-full bg-dibs-gold/20 flex items-center justify-center text-dibs-gold font-bold">1</div>
+                            <div class="text-sm">Identity Verification (KYC)</div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-white/5 rounded-lg">
+                            <div class="w-8 h-8 rounded-full bg-dibs-gold/20 flex items-center justify-center text-dibs-gold font-bold">2</div>
+                            <div class="text-sm">Accredited Investor Check</div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-white/5 rounded-lg">
+                            <div class="w-8 h-8 rounded-full bg-dibs-gold/20 flex items-center justify-center text-dibs-gold font-bold">3</div>
+                            <div class="text-sm">Wallet Connection & Setup</div>
+                        </div>
+                        <div class="flex items-center space-x-3 p-3 bg-white/5 rounded-lg">
+                            <div class="w-8 h-8 rounded-full bg-dibs-gold/20 flex items-center justify-center text-dibs-gold font-bold">4</div>
+                            <div class="text-sm">First DIB Purchase</div>
+                        </div>
+                        <button class="w-full py-3 rounded-lg bg-gradient-to-r from-dibs-gold to-yellow-600 text-black font-bold mt-4">
+                            Start Step 1
+                        </button>
+                    </div>
+                `
+            };
+
+            body.innerHTML = contents[type] || '<p>Coming soon</p>';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function updateCalc(value) {
+            const amount = parseInt(value);
+            const share = (amount / 500000 * 100).toFixed(2);
+            const annualIncome = 1980000; // $1.98M pool
+            const userShare = (amount / 500000) * annualIncome;
+            
+            document.getElementById('calcAmount').textContent = `$${amount.toLocaleString()}`;
+            document.getElementById('calcShare').textContent = `${share}%`;
+            document.getElementById('calcReturn').textContent = `$${Math.floor(userShare).toLocaleString()}`;
+            document.getElementById('calcTotal').textContent = `$${Math.floor(userShare).toLocaleString()}`;
+        }
+
+        function selectTier(tier) {
+            const messages = {
+                scout: 'Drop Scout tier selected. Entry-level access to business income pool.',
+                guardian: 'Drop Guardian tier selected. Professional grade income sharing.',
+                titan: 'Drop Titan tier selected. Maximum pool share and institutional benefits.'
+            };
+            showNotification(messages[tier]);
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'fixed bottom-8 right-8 glass-panel px-6 py-4 rounded-lg border border-dibs-gold/30 z-50 transform translate-y-20 opacity-0 transition-all duration-300 text-sm';
+            notif.innerHTML = `<span class="text-dibs-gold mr-2">✓</span> ${message}`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.classList.remove('translate-y-20', 'opacity-0'), 100);
+            setTimeout(() => {
+                notif.classList.add('translate-y-20', 'opacity-0');
+                setTimeout(() => notif.remove(), 300);
+            }, 3000);
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-dibs-dark/90');
+            } else {
+                nav.classList.remove('bg-dibs-dark/90');
+            }
+        });
+    </script>
+</body>
+</html>
